@@ -1,0 +1,7 @@
+{
+  "name": "carlexamfinal-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix .\\evolved-eclipse run dev"
+  }
+}
