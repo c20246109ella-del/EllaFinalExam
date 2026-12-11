@@ -11,14 +11,35 @@
 }
 
 :root {
+	color-scheme: light;
+	--color-page-background: #faf8f2;
+	--color-page-text: #38271f;
 	font-family: var(--font-body);
-	color: var(--color-cocoa-ink);
-	background: var(--color-warm-white);
+	color: var(--color-page-text);
+	background: var(--color-page-background);
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	scroll-behavior: smooth;
+}
+
+html[data-theme='dark'] {
+	color-scheme: dark;
+	--color-page-background: #171d19;
+	--color-page-text: #f2e5d5;
+	--color-coral-cream: #252b26;
+	--color-cocoa-ink: #f2e5d5;
+	--color-forest-green: #356b50;
+	--color-bohol-amber: #e2b55d;
+	--color-warm-white: #171d19;
+	--cream: #252b26;
+	--ink: #f2e5d5;
+	--green: #356b50;
+	--amber: #e2b55d;
+	--muted: #c1b6a8;
+	color: var(--color-page-text);
+	background: var(--color-page-background);
 }
 
 * {
@@ -29,6 +50,8 @@ body {
 	min-width: 320px;
 	min-height: 100vh;
 	margin: 0;
+	background: var(--color-page-background);
+	color: var(--color-page-text);
 }
 
 a {
@@ -44,6 +67,80 @@ a:focus-visible {
 img {
 	display: block;
 	max-width: 100%;
+}
+
+html[data-theme='dark'] .site-header {
+	border-bottom-color: rgb(242 229 213 / 14%);
+	background: var(--color-coral-cream);
+}
+
+html[data-theme='dark'] .site-header nav a:hover,
+html[data-theme='dark'] .site-header nav a[aria-current='page'] {
+	color: #e2ba74;
+}
+
+html[data-theme='dark'] .site-footer {
+	background: #172a20;
+}
+
+html[data-theme='dark'] .highlights,
+html[data-theme='dark'] .catalog,
+html[data-theme='dark'] .visitor-section {
+	background: #1d2420;
+	color: var(--color-page-text);
+}
+
+html[data-theme='dark'] .destination .eyebrow-green,
+html[data-theme='dark'] .highlights .eyebrow-green,
+html[data-theme='dark'] .nature .eyebrow-green,
+html[data-theme='dark'] .catalog .eyebrow-dark,
+html[data-theme='dark'] .visitor-section .eyebrow-dark {
+	color: #e2ba74;
+}
+
+html[data-theme='dark'] main .destination .destination-copy > p:not(.eyebrow),
+html[data-theme='dark'] main .nature .nature-intro > p:not(.eyebrow),
+html[data-theme='dark'] main .catalog .catalog-heading > p,
+html[data-theme='dark'] main .visitor-section .visitor-heading > p,
+html[data-theme='dark'] main .visitor-section .visitor-tips p {
+	color: #c1b6a8;
+}
+
+html[data-theme='dark'] .destination-note {
+	border-top-color: rgb(242 229 213 / 20%);
+	color: #f2e5d5;
+}
+
+html[data-theme='dark'] .destination-note .note-rule {
+	background: rgb(242 229 213 / 20%);
+}
+
+html[data-theme='dark'] .underlined-link,
+html[data-theme='dark'] .highlights .card-link {
+	color: #f1d29e;
+}
+
+html[data-theme='dark'] .highlights .card-meta {
+	color: #e2ba74;
+}
+
+html[data-theme='dark'] .highlights .card-meta a,
+html[data-theme='dark'] .highlights .card-description,
+html[data-theme='dark'] .catalog .card-meta a,
+html[data-theme='dark'] .catalog .card-description {
+	color: #c1b6a8;
+}
+
+html[data-theme='dark'] .catalog .card-meta {
+	color: #e2ba74;
+}
+
+html[data-theme='dark'] .catalog .card-link {
+	color: #f1d29e;
+}
+
+html[data-theme='dark'] .visitor-tips li {
+	border-bottom-color: rgb(242 229 213 / 18%);
 }
 
 @media (prefers-reduced-motion: reduce) {

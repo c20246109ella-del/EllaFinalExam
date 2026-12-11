@@ -30,6 +30,14 @@ const {
 		/>
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>{title}</title>
+		<script is:inline>
+			const savedTheme = localStorage.getItem('bohol-theme');
+			const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
+				? 'dark'
+				: 'light';
+			document.documentElement.dataset.theme =
+				savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : preferredTheme;
+		</script>
 	</head>
 	<body>
 		<Header />
@@ -41,8 +49,8 @@ const {
 <style is:global>
 	:root {
 		font-family: 'DM Sans', Arial, sans-serif;
-		color: #38271f;
-		background: #faf8f2;
+		color: var(--color-page-text);
+		background: var(--color-page-background);
 		font-synthesis: none;
 		text-rendering: optimizeLegibility;
 		-webkit-font-smoothing: antialiased;
@@ -58,6 +66,8 @@ const {
 		min-width: 320px;
 		min-height: 100vh;
 		margin: 0;
+		background: var(--color-page-background);
+		color: var(--color-page-text);
 	}
 
 	a {

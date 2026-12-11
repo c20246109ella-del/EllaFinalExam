@@ -9,7 +9,46 @@
 		<a href="/festivals">Festivals</a>
 		<a href="/visit">Plan your visit</a>
 	</nav>
+	<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+		<svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z" />
+		</svg>
+		<svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+			<circle cx="12" cy="12" r="4" />
+			<path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+		</svg>
+		<span data-theme-label>Dark mode</span>
+	</button>
 </header>
+
+<script>
+	const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+	if (!themeToggle) {
+		throw new Error('The theme toggle button was not found.');
+	}
+
+	const themeLabel = themeToggle.querySelector<HTMLElement>('[data-theme-label]');
+	const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+	function updateThemeToggle() {
+		const isDark = document.documentElement.dataset.theme === 'dark';
+
+		themeToggle.setAttribute('aria-pressed', String(isDark));
+		themeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+		if (themeLabel) themeLabel.textContent = `${isDark ? 'Light' : 'Dark'} mode`;
+		if (themeColor) themeColor.content = isDark ? '#171d19' : '#f2e5d5';
+	}
+
+	updateThemeToggle();
+
+	themeToggle.addEventListener('click', () => {
+		const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+		document.documentElement.dataset.theme = nextTheme;
+		updateThemeToggle();
+		localStorage.setItem('bohol-theme', nextTheme);
+	});
+</script>
 
 <style>
 	.site-header {
@@ -21,6 +60,7 @@
 		padding: 0 clamp(22px, 7vw, 110px);
 		border-bottom: 1px solid rgb(56 39 31 / 12%);
 		background: #f2e5d5;
+		color: #38271f;
 	}
 
 	.brand {
@@ -35,7 +75,7 @@
 		width: 35px;
 		height: 35px;
 		place-items: center;
-		border: 1px solid #38271f;
+		border: 1px solid currentColor;
 		border-radius: 50%;
 		font-family: 'Playfair Display', Georgia, serif;
 		font-size: 20px;
@@ -73,6 +113,72 @@
 		color: #234b38;
 	}
 
+	.theme-toggle {
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		gap: 8px;
+		padding: 9px 11px;
+		border: 1px solid rgb(56 39 31 / 28%);
+		border-radius: 999px;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+		font: inherit;
+		font-size: 9px;
+		letter-spacing: 0.04em;
+		transition:
+			background-color 160ms ease,
+			border-color 160ms ease,
+			color 160ms ease;
+	}
+
+	.theme-toggle:hover {
+		border-color: #234b38;
+		background: rgb(35 75 56 / 7%);
+	}
+
+	.theme-toggle:focus-visible {
+		outline: 2px solid #c58a32;
+		outline-offset: 3px;
+	}
+
+	.theme-icon {
+		width: 15px;
+		height: 15px;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.6;
+	}
+
+	.theme-icon-sun {
+		display: none;
+	}
+
+	:global(html[data-theme='dark']) .site-header {
+		background: #252b26;
+		color: #f2e5d5;
+	}
+
+	:global(html[data-theme='dark']) .theme-icon-moon {
+		display: none;
+	}
+
+	:global(html[data-theme='dark']) .theme-icon-sun {
+		display: block;
+	}
+
+	:global(html[data-theme='dark']) .theme-toggle {
+		border-color: rgb(242 229 213 / 34%);
+	}
+
+	:global(html[data-theme='dark']) .theme-toggle:hover {
+		border-color: #e2ba74;
+		background: rgb(226 186 116 / 10%);
+	}
+
 	@media (max-width: 600px) {
 		.site-header {
 			min-height: 72px;
@@ -83,15 +189,22 @@
 		}
 
 		nav {
+			order: 2;
 			width: 100%;
 			justify-content: space-between;
 			gap: 9px;
 			font-size: 10px;
 		}
+
+		.theme-toggle {
+			order: 1;
+			margin-left: auto;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		nav a {
+		nav a,
+		.theme-toggle {
 			transition: none;
 		}
 	}
