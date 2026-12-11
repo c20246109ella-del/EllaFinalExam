@@ -9,10 +9,11 @@ interface Props {
 const { landmark, index } = Astro.props;
 ---
 
-<article class="landmark-card group" data-reveal>
+<article class="landmark-card group" id={landmark.id} data-reveal>
 	<a class="card-image" href={landmark.href} aria-label={`Explore ${landmark.name}`}>
 		<img src={landmark.image} alt={landmark.imageAlt} loading="lazy" />
 		<span class="card-index">0{index + 1}</span>
+		<span class="card-category">{landmark.category}</span>
 		<span class="card-arrow" aria-hidden="true">↗</span>
 	</a>
 	<div class="card-meta">
@@ -57,6 +58,18 @@ const { landmark, index } = Astro.props;
 		color: white;
 		font-family: 'Playfair Display', Georgia, serif;
 		font-size: 19px;
+	}
+
+	.card-category {
+		position: absolute;
+		top: 15px;
+		right: 15px;
+		padding: 7px 9px;
+		background: rgb(250 248 242 / 94%);
+		color: #234b38;
+		font-size: 8px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
 	}
 
 	.card-arrow {

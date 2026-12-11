@@ -4,14 +4,19 @@ import type { Festival } from '../data/festivals';
 interface Props {
 	festival: Festival;
 	index: number;
+	showSourceLink?: boolean;
 }
 
-const { festival, index } = Astro.props;
+const { festival, index, showSourceLink = false } = Astro.props;
 ---
 
-<article class:list={['festival-card', index === 1 && 'festival-card-offset']} data-reveal>
+<article
+	id={festival.id}
+	class:list={['festival-card', index === 1 && 'festival-card-offset']}
+	data-reveal
+>
 	<a class="festival-image" href={festival.href} aria-label={`Discover ${festival.name}`}>
-		<img src={festival.image} alt={festival.imageAlt} loading="lazy" />
+		<img src={festival.image} alt={festival.imageAlt} loading="lazy" decoding="async" />
 		<span class="festival-category">{festival.category}</span>
 	</a>
 	<div class="festival-meta">
@@ -22,7 +27,17 @@ const { festival, index } = Astro.props;
 	</div>
 	<h3><a href={festival.href}>{festival.name}</a></h3>
 	<p>{festival.description}</p>
-	<a class="festival-link" href={festival.href}>Discover the festival <span aria-hidden="true">→</span></a>
+	{
+		showSourceLink ? (
+			<a class="festival-link" href={festival.infoUrl} target="_blank" rel="noreferrer">
+				More from Bohol Tourism <span aria-hidden="true">↗</span>
+			</a>
+		) : (
+			<a class="festival-link" href={festival.href}>
+				Discover the festival <span aria-hidden="true">→</span>
+			</a>
+		)
+	}
 </article>
 
 <style>

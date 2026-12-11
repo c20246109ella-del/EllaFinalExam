@@ -1,5 +1,389 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LandmarkCard from '../components/LandmarkCard.astro';
+import { landmarks } from '../data/landmarks';
+
+const catalogOrder = [
+	'baclayon-church',
+	'blood-compact-shrine',
+	'loboc-church',
+	'chocolate-hills',
+	'philippine-tarsier-sanctuary',
+	'dauis-church',
+	'hinagdanan-cave',
+];
+
+const catalog = catalogOrder.map((id) => {
+	const landmark = landmarks.find((item) => item.id === id);
+
+	if (!landmark) {
+		throw new Error(`Missing landmark data for "${id}".`);
+	}
+
+	return {
+		...landmark,
+		image: landmark.landmarkPageImage,
+		imageAlt: landmark.landmarkPageImageAlt,
+		photoCredit: landmark.landmarkPagePhotoCredit,
+		photoCreditUrl: landmark.landmarkPagePhotoCreditUrl,
+	};
+});
 ---
 
-<BaseLayout title="Landmarks | Tagbilaran & Bohol"></BaseLayout>
+<BaseLayout
+	title="Landmarks & Heritage | Tagbilaran & Bohol"
+	description="Explore Bohol's coral-stone churches, the Blood Compact Shrine, Chocolate Hills, Philippine tarsier, and Hinagdanan Cave."
+>
+	<section class="landmarks-hero" aria-labelledby="page-title">
+		<img
+			class="hero-image"
+			src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Loboc_Church_Bohol_02.jpg"
+			alt="The historic Loboc Church in Bohol"
+			fetchpriority="high"
+		/>
+		<div class="hero-shade"></div>
+		<div class="hero-copy" data-hero>
+			<p class="eyebrow"><span aria-hidden="true"></span> Explore the heritage</p>
+			<h1 id="page-title">Landmarks<br />&amp; Heritage</h1>
+			<p class="hero-subtitle">Discover the stories, architecture, and natural wonders of Bohol.</p>
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<a href="/">Home</a><span aria-hidden="true">/</span>
+				<span aria-current="page">Landmarks</span>
+			</nav>
+		</div>
+		<a
+			class="hero-credit"
+			href="https://commons.wikimedia.org/wiki/File:Loboc_Church_Bohol_02.jpg"
+			target="_blank"
+			rel="noreferrer"
+		>Photo: Philip Nalangan · CC BY 4.0</a>
+	</section>
+
+	<section class="catalog section-pad" id="places" aria-labelledby="catalog-title">
+		<div class="section-topline">
+			<p class="eyebrow eyebrow-dark"><span class="section-index">01</span> Places to discover</p>
+			<p class="section-aside">Heritage, history<br />and nature</p>
+		</div>
+		<div class="catalog-heading" data-reveal>
+			<h2 id="catalog-title">Explore the<br />Wonders of Bohol.</h2>
+			<p>
+				Visit the places where island stories live on—in stone, in community, and in the
+				landscapes that make Bohol unforgettable.
+			</p>
+		</div>
+		<div class="catalog-grid">
+			{catalog.map((landmark, index) => (
+				<LandmarkCard landmark={landmark} index={index} />
+			))}
+		</div>
+		<p class="catalog-note"><span aria-hidden="true"></span> Follow each place at your own pace; let curiosity lead the way.</p>
+	</section>
+</BaseLayout>
+
+<script>
+	import { gsap } from 'gsap';
+
+	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (!prefersReducedMotion) {
+		gsap.from('[data-hero]', {
+			autoAlpha: 0,
+			y: 20,
+			duration: 0.8,
+			ease: 'power2.out',
+			delay: 0.12,
+		});
+
+		const revealObserver = new IntersectionObserver(
+			(entries, observer) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+
+					gsap.fromTo(
+						entry.target,
+						{ autoAlpha: 0, y: 22 },
+						{ autoAlpha: 1, y: 0, duration: 0.72, ease: 'power2.out' },
+					);
+					observer.unobserve(entry.target);
+				}
+			},
+			{ threshold: 0.12 },
+		);
+
+		document.querySelectorAll('[data-reveal]').forEach((element) => {
+			revealObserver.observe(element);
+		});
+	}
+</script>
+
+<style>
+	:global(:root) {
+		--cream: #f2e5d5;
+		--ink: #38271f;
+		--green: #234b38;
+		--amber: #c58a32;
+		--white: #faf8f2;
+		--muted: #81766d;
+		--serif: 'Playfair Display', Georgia, serif;
+	}
+
+	.landmarks-hero {
+		position: relative;
+		display: flex;
+		min-height: min(660px, calc(80svh - 82px));
+		align-items: center;
+		padding: 100px clamp(28px, 12.5vw, 190px) 118px;
+		overflow: hidden;
+		background: #394335;
+		color: var(--white);
+	}
+
+	.hero-image,
+	.hero-shade {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.hero-image {
+		object-fit: cover;
+		object-position: center 52%;
+	}
+
+	.hero-shade {
+		background:
+			linear-gradient(90deg, rgb(22 29 24 / 78%), rgb(28 34 29 / 46%) 58%, rgb(25 31 25 / 10%)),
+			linear-gradient(0deg, rgb(20 27 23 / 48%), transparent 34%, rgb(20 27 23 / 23%));
+	}
+
+	.hero-copy {
+		position: relative;
+		z-index: 1;
+		max-width: 760px;
+	}
+
+	.eyebrow {
+		display: flex;
+		align-items: center;
+		gap: 11px;
+		margin: 0;
+		color: var(--amber);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.17em;
+		line-height: 1.5;
+		text-transform: uppercase;
+	}
+
+	.hero-copy > .eyebrow {
+		color: #f1d29e;
+	}
+
+	.hero-copy > .eyebrow span {
+		width: 27px;
+		height: 1px;
+		background: currentColor;
+	}
+
+	.hero h1,
+	.catalog-heading h2 {
+		margin: 20px 0 17px;
+		font-family: 'Playfair Display', Georgia, serif;
+		font-weight: 400;
+		letter-spacing: -0.055em;
+		line-height: 0.99;
+	}
+
+	.hero h1 {
+		font-size: clamp(58px, 8.5vw, 112px);
+		text-transform: uppercase;
+	}
+
+	.hero-subtitle {
+		max-width: 560px;
+		margin: 0;
+		color: rgb(250 248 242 / 85%);
+		font-family: 'Playfair Display', Georgia, serif;
+		font-size: clamp(20px, 2.4vw, 29px);
+		line-height: 1.45;
+	}
+
+	.breadcrumb {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 33px;
+		color: rgb(250 248 242 / 74%);
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.13em;
+		text-transform: uppercase;
+	}
+
+	.breadcrumb span[aria-hidden='true'] {
+		color: #e2ba74;
+	}
+
+	.breadcrumb [aria-current='page'] {
+		color: #f1d29e;
+	}
+
+	.hero-credit {
+		position: absolute;
+		right: 6%;
+		bottom: 18px;
+		z-index: 1;
+		color: rgb(250 248 242 / 76%);
+		font-size: 8px;
+	}
+
+	.section-pad {
+		padding-right: clamp(24px, 12.5vw, 190px);
+		padding-left: clamp(24px, 12.5vw, 190px);
+	}
+
+	.catalog {
+		padding-top: 94px;
+		padding-bottom: 105px;
+		background: var(--white);
+	}
+
+	.section-topline {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 20px;
+		margin-bottom: 43px;
+	}
+
+	.eyebrow-dark {
+		color: var(--green);
+	}
+
+	.section-index {
+		color: var(--amber);
+	}
+
+	.section-aside {
+		margin: 0;
+		color: var(--muted);
+		font-family: 'Playfair Display', Georgia, serif;
+		font-size: 14px;
+		line-height: 1.5;
+		text-align: right;
+	}
+
+	.catalog-heading {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 35px;
+		margin-bottom: 45px;
+	}
+
+	.catalog-heading h2 {
+		margin: 0;
+		color: var(--ink);
+		font-size: clamp(39px, 4.5vw, 62px);
+	}
+
+	.catalog-heading > p {
+		max-width: 365px;
+		margin: 0 0 4px;
+		color: var(--muted);
+		font-size: 12px;
+		line-height: 1.9;
+	}
+
+	.catalog-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 58px 22px;
+	}
+
+	.catalog-note {
+		display: flex;
+		align-items: center;
+		gap: 11px;
+		margin: 53px 0 0;
+		color: var(--muted);
+		font-family: 'Playfair Display', Georgia, serif;
+		font-size: 14px;
+	}
+
+	.catalog-note span {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--amber);
+	}
+
+	@media (max-width: 1000px) {
+		.catalog-grid {
+			gap: 48px 17px;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.landmarks-hero {
+			min-height: 500px;
+			padding: 88px 7% 105px;
+		}
+
+		.hero h1 {
+			font-size: clamp(54px, 12vw, 82px);
+		}
+
+		.hero-subtitle {
+			font-size: 21px;
+		}
+
+		.hero-credit {
+			right: 7%;
+		}
+
+		.section-pad {
+			padding-right: 7%;
+			padding-left: 7%;
+		}
+
+		.catalog {
+			padding-top: 73px;
+			padding-bottom: 78px;
+		}
+
+		.section-topline {
+			margin-bottom: 30px;
+		}
+
+		.section-aside {
+			font-size: 12px;
+		}
+
+		.catalog-heading {
+			display: block;
+		}
+
+		.catalog-heading > p {
+			margin-top: 17px;
+		}
+
+		.catalog-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 40px 15px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.catalog-grid {
+			grid-template-columns: 1fr;
+			gap: 35px;
+		}
+
+		.catalog-note {
+			align-items: flex-start;
+			font-size: 12px;
+		}
+	}
+</style>
