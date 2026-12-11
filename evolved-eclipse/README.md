@@ -41,3 +41,13 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Contact form (Resend)
+
+The Plan Your Visit form posts messages to the server-side `/api/contact` endpoint. The rest of the site remains statically generated; Astro's Vercel adapter deploys this endpoint as an on-demand function.
+
+1. Ensure the project-root `.env` contains your existing `RESEND_API_KEY` and destination `CONTACT_TO_EMAIL`; do not overwrite or commit the secret values.
+2. Add `RESEND_API_KEY` and `CONTACT_TO_EMAIL` in the Vercel project's **Settings → Environment Variables** for each deployment environment.
+3. Deploy the site and submit a test message through `/visit`.
+
+The sender currently uses Resend's `onboarding@resend.dev` address. Never expose the Resend API key in browser code or commit it to the repository. The form includes server-side validation and a honeypot field; failed submissions redirect to `/error`.
