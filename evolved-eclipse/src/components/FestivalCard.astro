@@ -1,0 +1,148 @@
+---
+import type { Festival } from '../data/festivals';
+
+interface Props {
+	festival: Festival;
+	index: number;
+}
+
+const { festival, index } = Astro.props;
+---
+
+<article class:list={['festival-card', index === 1 && 'festival-card-offset']} data-reveal>
+	<a class="festival-image" href={festival.href} aria-label={`Discover ${festival.name}`}>
+		<img src={festival.image} alt={festival.imageAlt} loading="lazy" />
+		<span class="festival-category">{festival.category}</span>
+	</a>
+	<div class="festival-meta">
+		<span>{festival.location}</span>
+		<a href={festival.photoCreditUrl} target="_blank" rel="noreferrer">
+			{festival.photoCredit}
+		</a>
+	</div>
+	<h3><a href={festival.href}>{festival.name}</a></h3>
+	<p>{festival.description}</p>
+	<a class="festival-link" href={festival.href}>Discover the festival <span aria-hidden="true">→</span></a>
+</article>
+
+<style>
+	.festival-card {
+		min-width: 0;
+	}
+
+	.festival-card-offset {
+		margin-top: 76px;
+	}
+
+	.festival-image {
+		position: relative;
+		display: block;
+		height: clamp(220px, 27vw, 350px);
+		overflow: hidden;
+		background: #526249;
+	}
+
+	.festival-image img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+
+	.festival-image:hover img {
+		transform: scale(1.045);
+	}
+
+	.festival-category {
+		position: absolute;
+		bottom: 12px;
+		left: 12px;
+		max-width: calc(100% - 24px);
+		padding: 8px 10px;
+		background: #f2e5d5;
+		color: #38271f;
+		font-size: 8px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.festival-meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 5px 12px;
+		margin-top: 16px;
+		color: #e2ba74;
+		font-size: 9px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.festival-meta a {
+		color: rgb(250 248 242 / 58%);
+		font-size: 8px;
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		text-transform: none;
+	}
+
+	h3 {
+		margin: 9px 0 8px;
+		font-family: 'Playfair Display', Georgia, serif;
+		font-size: clamp(21px, 2.2vw, 28px);
+		font-weight: 400;
+		letter-spacing: -0.035em;
+		line-height: 1.2;
+	}
+
+	p {
+		min-height: 58px;
+		margin: 0 0 14px;
+		color: rgb(250 248 242 / 68%);
+		font-size: 11px;
+		line-height: 1.8;
+	}
+
+	.festival-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		color: #e2ba74;
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.festival-link span {
+		font-size: 15px;
+		transition: transform 180ms ease;
+	}
+
+	.festival-link:hover span {
+		transform: translateX(4px);
+	}
+
+	@media (max-width: 760px) {
+		.festival-card-offset {
+			margin-top: 0;
+		}
+
+		.festival-image {
+			height: 44vw;
+			min-height: 180px;
+		}
+
+		p {
+			min-height: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.festival-image img,
+		.festival-link span {
+			transition: none;
+		}
+	}
+</style>
