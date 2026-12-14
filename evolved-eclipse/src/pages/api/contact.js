@@ -1,4 +1,4 @@
-import { CONTACT_TO_EMAIL, RESEND_API_KEY } from 'astro:env/server';
+import { CONTACT_TO_EMAIL, RESEND_API_KEY, RESEND_FROM_EMAIL } from 'astro:env/server';
 import { Resend } from 'resend';
 
 export const prerender = false;
@@ -7,8 +7,10 @@ const maxNameLength = 100;
 const maxMessageLength = 2000;
 const emailPattern = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
 
-function redirectTo(path, request) {
-	return Response.redirect(new URL(path, request.url), 303);
+function redirectTo(path, request, reason) {
+	const url = new URL(path, request.url);
+	if (reason) url.searchParams.set('reason', reason);
+	return Response.redirect(url, 303);
 }
 
 function escapeHtml(value) {
@@ -30,7 +32,7 @@ export async function POST({ request }) {
 	try {
 		formData = await request.formData();
 	} catch {
-		return redirectTo('/error', request);
+		return redirectTo('/error', request, 'invalid');
 	}
 
 	const nameEntry = formData.get('name');
@@ -50,7 +52,7 @@ export async function POST({ request }) {
 		typeof emailEntry !== 'string' ||
 		typeof messageEntry !== 'string'
 	) {
-		return redirectTo('/error', request);
+		return redirectTo('/error', request, 'invalid');
 	}
 
 	const name = nameEntry.trim();
@@ -66,18 +68,18 @@ export async function POST({ request }) {
 		!message ||
 		message.length > maxMessageLength
 	) {
-		return redirectTo('/error', request);
+		return redirectTo('/error', request, 'invalid');
 	}
 
 	if (!RESEND_API_KEY || !CONTACT_TO_EMAIL) {
 		console.error('Contact form is unavailable because its Resend environment variables are not configured.');
-		return redirectTo('/error', request);
+		return redirectTo('/error', request, 'configuration');
 	}
 
 	try {
 		const resend = new Resend(RESEND_API_KEY);
 		const { data, error } = await resend.emails.send({
-			from: 'Portfolio Contact <onboarding@resend.dev>',
+			from: RESEND_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>',
 			to: [CONTACT_TO_EMAIL],
 			replyTo: email,
 			subject: 'Bohol visit inquiry',
@@ -91,7 +93,7 @@ export async function POST({ request }) {
 
 		if (error || !data?.id) {
 			console.error('Resend could not deliver a contact form message.', error?.message ?? 'No message ID returned');
-			return redirectTo('/error', request);
+			return redirectTo('/error', request, 'delivery');
 		}
 
 		return redirectTo('/thanks', request);
@@ -100,6 +102,6 @@ export async function POST({ request }) {
 			'Resend request failed while sending a contact form message.',
 			error instanceof Error ? error.message : 'Unknown Resend error',
 		);
-		return redirectTo('/error', request);
+			return redirectTo('/error', request, 'delivery');
 	}
 }

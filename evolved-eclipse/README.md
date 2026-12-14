@@ -46,8 +46,19 @@ Feel free to check [our documentation](https://docs.astro.build) or jump into ou
 
 The Plan Your Visit form posts messages to the server-side `/api/contact` endpoint. The rest of the site remains statically generated; Astro's Vercel adapter deploys this endpoint as an on-demand function.
 
-1. Ensure the project-root `.env` contains your existing `RESEND_API_KEY` and destination `CONTACT_TO_EMAIL`; do not overwrite or commit the secret values.
-2. Add `RESEND_API_KEY` and `CONTACT_TO_EMAIL` in the Vercel project's **Settings → Environment Variables** for each deployment environment.
-3. Deploy the site and submit a test message through `/visit`.
+Local setup:
 
-The sender currently uses Resend's `onboarding@resend.dev` address. Never expose the Resend API key in browser code or commit it to the repository. The form includes server-side validation and a honeypot field; failed submissions redirect to `/error`.
+1. Copy `.env.example` to `.env`.
+2. Set `RESEND_API_KEY` to a Resend API key.
+3. Set `CONTACT_TO_EMAIL` to the inbox that should receive inquiries.
+4. Optionally set `RESEND_FROM_EMAIL` to a sender name and address on a domain verified in Resend.
+5. Restart `npm run dev` after changing `.env`.
+
+Vercel setup:
+
+1. Open the Vercel project and go to **Settings → Environment Variables**.
+2. Add `RESEND_API_KEY` and `CONTACT_TO_EMAIL` for Production, Preview, and Development.
+3. Optionally add `RESEND_FROM_EMAIL`.
+4. Redeploy after adding or changing variables.
+
+The default sender uses Resend's `onboarding@resend.dev` address and is suitable only for testing with the account's allowed recipient. For public delivery, verify a domain in Resend and set `RESEND_FROM_EMAIL`, for example `Bohol Guide <contact@yourdomain.com>`. Never expose the API key in browser code or commit `.env` to the repository. The form includes server-side validation and a honeypot field; failed submissions redirect to `/error` with a specific reason.

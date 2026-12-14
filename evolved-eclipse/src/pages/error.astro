@@ -11,7 +11,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			<p class="eyebrow"><span aria-hidden="true"></span> Please try again</p>
 			<h1 id="confirmation-title" data-hero>Something Went Wrong</h1>
 			<p class="confirmation-message" data-hero>
-				Your message could not be sent. Please try again.
+				<span data-error-message>Your message could not be sent. Please try again.</span>
 			</p>
 			<a class="confirmation-button" href="/visit#contact">
 				Back to Contact <span aria-hidden="true">→</span>
@@ -22,6 +22,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <script>
 	import { gsap } from 'gsap';
+
+	const reason = new URLSearchParams(window.location.search).get('reason');
+	const message = document.querySelector('[data-error-message]');
+
+	if (message) {
+		if (reason === 'configuration') {
+			message.textContent = 'The contact form is not configured yet. Please try again later.';
+		} else if (reason === 'delivery') {
+			message.textContent = 'The email service could not deliver your message. Please try again later.';
+		} else if (reason === 'invalid') {
+			message.textContent = 'Please check the required fields and enter a valid email address.';
+		}
+	}
 
 	if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		gsap.from('[data-hero]', {
@@ -75,7 +88,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 	h1 {
 		margin: 22px 0 12px;
-		color: var(--color-coral-cream);
+		color: #f2e5d5;
 		font-family: var(--font-display);
 		font-size: clamp(42px, 8vw, 68px);
 		font-weight: 500;
